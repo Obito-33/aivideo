@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090b12">
+  <title>TAMIL PASANGA VTC | AI Videos</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <audio id="themeMusic" src="assets/theme.mp3" loop preload="none"></audio>
+
+  <section id="welcomeScreen" class="welcome">
+    <div class="welcome-shade"></div>
+    <div class="welcome-content">
+      <p class="eyebrow">BROTHERHOOD • PASSION • CINEMATIC</p>
+      <h1>TAMIL PASANGA <span>VTC</span></h1>
+      <p class="welcome-subtitle">WELCOME TO OUR CINEMATIC WORLD</p>
+      <button id="enterBtn" class="primary-btn">ENTER WEBSITE</button>
+    </div>
+  </section>
+
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Tamil Pasanga VTC home">TP<span>VTC</span></a>
+    <div class="top-actions">
+      <button id="musicBtn" class="small-btn" type="button">♫ Play Music</button>
+      <button id="loginOpenBtn" class="small-btn" type="button">Admin Login</button>
+    </div>
+  </header>
+
+  <main id="mainContent" class="main-content">
+    <section class="hero">
+      <p class="eyebrow">TAMIL PASANGA VTC</p>
+      <h2>WELCOME TO OUR <span>CINEMATIC WORLD</span></h2>
+      <p>Our trucks. Our stories. One brotherhood.</p>
+    </section>
+
+    <section class="gallery-section">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">OUR COLLECTION</p>
+          <h2>CINEMATIC VIDEOS</h2>
+        </div>
+        <span id="videoCount" class="count-pill">0 VIDEOS</span>
+      </div>
+      <div id="videoGallery" class="video-grid">
+        <p class="empty-state">Loading videos...</p>
+      </div>
+    </section>
+
+    <section id="adminPanel" class="admin-panel hidden">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">CONTROL ROOM</p>
+          <h2>ADMIN PANEL</h2>
+        </div>
+        <button id="logoutBtn" class="small-btn" type="button">Logout</button>
+      </div>
+      <form id="uploadForm" class="upload-form">
+        <label for="videoTitle">Video title</label>
+        <input id="videoTitle" type="text" maxlength="100" placeholder="TAMIL PASANGA VTC AI" value="TAMIL PASANGA VTC AI" required>
+        <label for="videoFile">Choose video (MP4 / WebM / MOV, max 50 MB)</label>
+        <input id="videoFile" type="file" accept="video/mp4,video/webm,video/quicktime" required>
+        <button class="primary-btn" type="submit">UPLOAD VIDEO</button>
+        <p id="uploadStatus" class="status-text" aria-live="polite"></p>
+      </form>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>TAMIL PASANGA VTC – BROTHERHOOD FOREVER ❤️</p>
+    <a href="tel:9361800671">Contact: 9361800671</a>
+  </footer>
+
+  <div id="loginModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+    <div class="modal-card">
+      <button id="loginCloseBtn" class="modal-close" type="button" aria-label="Close">×</button>
+      <p class="eyebrow">RESTRICTED ACCESS</p>
+      <h2 id="loginTitle">ADMIN LOGIN</h2>
+      <form id="loginForm">
+        <label for="adminUsername">Username</label>
+        <input id="adminUsername" type="text" autocomplete="username" placeholder="Enter username" required>
+        <label for="adminPassword">Password</label>
+        <input id="adminPassword" type="password" autocomplete="current-password" placeholder="Enter Supabase password" required>
+        <button class="primary-btn" type="submit">LOGIN</button>
+        <p id="loginStatus" class="status-text" aria-live="polite"></p>
+      </form>
+    </div>
+  </div>
+
+  <div id="videoModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="video-modal-card">
+      <button id="videoCloseBtn" class="modal-close" type="button" aria-label="Close">×</button>
+      <h2 id="modalVideoTitle">Video</h2>
+      <video id="modalVideo" controls playsinline></video>
+      <a id="downloadVideoBtn" class="primary-btn download-btn" href="#" download>DOWNLOAD VIDEO</a>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

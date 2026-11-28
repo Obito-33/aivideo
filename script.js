@@ -1,0 +1,234 @@
+// TP VTC website settings. The publishable key is designed for browser use.
+const SUPABASE_URL = "https://hmwthntjqrfxmhczhscw.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_cUPo1h18sA8p8fAaj5p2RA_X36m63Aa";
+const ADMIN_USERNAME = "jesustyson";
+const ADMIN_EMAIL = "jamaltyson378@gmail.com";
+const BUCKET = "vtc-videos";
+const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
+
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+const $ = (id) => document.getElementById(id);
+let isAdmin = false;
+
+function setStatus(id, message, isError = false) {
+  const el = $(id);
+  el.textContent = message;
+  el.style.color = isError ? "#ff8d8d" : "#f4bd55";
+}
+
+function safeFileName(name) {
+  return name.normalize("NFKD").replace(/[^a-zA-Z0-9._-]/g, "-").replace(/-+/g, "-");
+}
+
+async function loadVideos() {
+  const gallery = $("videoGallery");
+  gallery.innerHTML = '<p class="empty-state">Loading videos...</p>';
+  const { data, error } = await supabaseClient
+    .from("videos")
+    .select("id,title,video_url,file_path,created_at")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    gallery.innerHTML = '<p class="empty-state">Could not load videos. Check database setup and RLS policies.</p>';
+    console.error(error);
+    return;
+  }
+
+  $("videoCount").textContent = `${data.length} VIDEOS`;
+  if (!data.length) {
+    gallery.innerHTML = '<p class="empty-state">No videos yet. Admin can upload the first cinematic video.</p>';
+    return;
+  }
+
+  gallery.innerHTML = "";
+  data.forEach((video) => {
+    const card = document.createElement("article");
+    card.className = "video-card";
+    const thumb = document.createElement("video");
+    thumb.className = "video-thumb";
+    thumb.src = video.video_url;
+    thumb.preload = "metadata";
+    thumb.muted = true;
+    thumb.playsInline = true;
+    thumb.addEventListener("click", () => openVideo(video));
+    const body = document.createElement("div");
+    body.className = "video-card-body";
+    const title = document.createElement("h3");
+    title.textContent = video.title;
+    const actions = document.createElement("div");
+    actions.className = "card-actions";
+    const watch = document.createElement("button");
+    watch.className = "small-btn";
+    watch.textContent = "WATCH";
+    watch.addEventListener("click", () => openVideo(video));
+    const download = document.createElement("a");
+    download.href = video.video_url;
+    download.target = "_blank";
+    download.rel = "noopener";
+    download.download = "";
+    download.textContent = "DOWNLOAD";
+    actions.append(watch, download);
+
+    if (isAdmin) {
+      const edit = document.createElement("button");
+      edit.className = "small-btn";
+      edit.textContent = "EDIT TITLE";
+      edit.addEventListener("click", () => editVideoTitle(video));
+      const remove = document.createElement("button");
+      remove.className = "small-btn admin-delete";
+      remove.textContent = "DELETE";
+      remove.addEventListener("click", () => deleteVideo(video));
+      actions.append(edit, remove);
+    }
+    body.append(title, actions);
+    card.append(thumb, body);
+    gallery.append(card);
+  });
+}
+
+function openVideo(video) {
+  $("modalVideoTitle").textContent = video.title;
+  $("modalVideo").src = video.video_url;
+  $("downloadVideoBtn").href = video.video_url;
+  $("downloadVideoBtn").setAttribute("download", `${safeFileName(video.title)}.mp4`);
+  $("videoModal").classList.remove("hidden");
+  $("modalVideo").play().catch(() => {});
+}
+
+async function editVideoTitle(video) {
+  const nextTitle = prompt("Enter the new video title:", video.title);
+  if (!nextTitle || !nextTitle.trim()) return;
+  const { error } = await supabaseClient.from("videos").update({ title: nextTitle.trim() }).eq("id", video.id);
+  if (error) return alert(`Could not update title: ${error.message}`);
+  await loadVideos();
+}
+
+async function deleteVideo(video) {
+  if (!confirm(`Delete "${video.title}"?`)) return;
+  if (video.file_path) {
+    const { error: storageError } = await supabaseClient.storage.from(BUCKET).remove([video.file_path]);
+    if (storageError) console.warn("Storage delete warning:", storageError.message);
+  }
+  const { error } = await supabaseClient.from("videos").delete().eq("id", video.id);
+  if (error) return alert(`Could not delete video: ${error.message}`);
+  await loadVideos();
+}
+
+async function checkAdminSession() {
+  const { data: { session } } = await supabaseClient.auth.getSession();
+  if (!session) {
+    isAdmin = false;
+    $("adminPanel").classList.add("hidden");
+    await loadVideos();
+    return;
+  }
+  const { data, error } = await supabaseClient
+    .from("vtc_admins")
+    .select("user_id")
+    .eq("user_id", session.user.id)
+    .maybeSingle();
+
+  isAdmin = !error && !!data;
+  $("adminPanel").classList.toggle("hidden", !isAdmin);
+  if (!isAdmin) await supabaseClient.auth.signOut();
+  await loadVideos();
+}
+
+$("enterBtn").addEventListener("click", async () => {
+  $("welcomeScreen").classList.add("hidden-screen");
+  const music = $("themeMusic");
+  music.play().then(() => $("musicBtn").textContent = "♫ Pause Music").catch(() => {});
+  await checkAdminSession();
+});
+
+$("musicBtn").addEventListener("click", async () => {
+  const music = $("themeMusic");
+  if (music.paused) {
+    try { await music.play(); $("musicBtn").textContent = "♫ Pause Music"; }
+    catch { alert("Music file missing. Add assets/theme.mp3 to your GitHub repository."); }
+  } else {
+    music.pause();
+    $("musicBtn").textContent = "♫ Play Music";
+  }
+});
+
+$("loginOpenBtn").addEventListener("click", () => $("loginModal").classList.remove("hidden"));
+$("loginCloseBtn").addEventListener("click", () => $("loginModal").classList.add("hidden"));
+$("videoCloseBtn").addEventListener("click", () => {
+  $("modalVideo").pause();
+  $("modalVideo").removeAttribute("src");
+  $("videoModal").classList.add("hidden");
+});
+$("videoModal").addEventListener("click", (event) => {
+  if (event.target === $("videoModal")) $("videoCloseBtn").click();
+});
+
+$("loginForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const username = $("adminUsername").value.trim();
+  const password = $("adminPassword").value;
+  if (username !== ADMIN_USERNAME) {
+    setStatus("loginStatus", "Incorrect username.", true);
+    return;
+  }
+  setStatus("loginStatus", "Signing in...");
+  const { error } = await supabaseClient.auth.signInWithPassword({ email: ADMIN_EMAIL, password });
+  if (error) {
+    setStatus("loginStatus", "Login failed. Check your Supabase email and password.", true);
+    console.error(error);
+    return;
+  }
+  await checkAdminSession();
+  if (isAdmin) {
+    $("loginModal").classList.add("hidden");
+    $("loginForm").reset();
+    setStatus("loginStatus", "");
+  } else {
+    setStatus("loginStatus", "This account is not registered as a TP VTC admin.", true);
+  }
+});
+
+$("logoutBtn").addEventListener("click", async () => {
+  await supabaseClient.auth.signOut();
+  isAdmin = false;
+  $("adminPanel").classList.add("hidden");
+  await loadVideos();
+});
+
+$("uploadForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!isAdmin) return setStatus("uploadStatus", "Admin login required.", true);
+  const file = $("videoFile").files[0];
+  const title = $("videoTitle").value.trim();
+  if (!file) return setStatus("uploadStatus", "Choose a video file.", true);
+  if (file.size > MAX_VIDEO_BYTES) return setStatus("uploadStatus", "Video is larger than 50 MB.", true);
+  if (!["video/mp4", "video/webm", "video/quicktime"].includes(file.type)) {
+    return setStatus("uploadStatus", "Use MP4, WebM, or MOV video.", true);
+  }
+
+  setStatus("uploadStatus", "Uploading video...");
+  const path = `${Date.now()}-${safeFileName(file.name)}`;
+  const { error: uploadError } = await supabaseClient.storage.from(BUCKET).upload(path, file, {
+    cacheControl: "3600", upsert: false, contentType: file.type
+  });
+  if (uploadError) return setStatus("uploadStatus", `Upload failed: ${uploadError.message}`, true);
+
+  const { data: publicData } = supabaseClient.storage.from(BUCKET).getPublicUrl(path);
+  const { error: insertError } = await supabaseClient.from("videos").insert({
+    title: title || "TAMIL PASANGA VTC AI",
+    video_url: publicData.publicUrl,
+    file_path: path
+  });
+  if (insertError) {
+    await supabaseClient.storage.from(BUCKET).remove([path]);
+    return setStatus("uploadStatus", `Database save failed: ${insertError.message}`, true);
+  }
+  $("uploadForm").reset();
+  $("videoTitle").value = "TAMIL PASANGA VTC AI";
+  setStatus("uploadStatus", "Video uploaded successfully!");
+  await loadVideos();
+});
+
+window.addEventListener("load", async () => {
+  await checkAdminSession();
+});
