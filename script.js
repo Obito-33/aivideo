@@ -3,7 +3,7 @@ const SUPABASE_URL = "https://hmwthntjqrfxmhczhscw.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_cUPo1h18sA8p8fAaj5p2RA_X36m63Aa";
 const ADMIN_USERNAME = "jesustyson";
 const ADMIN_EMAIL = "jamaltyson378@gmail.com";
-const BUCKET = "vtc-videos";
+const BUCKET = "vtc_videos";
 const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
 
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
