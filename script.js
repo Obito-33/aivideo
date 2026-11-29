@@ -229,6 +229,28 @@ $("uploadForm").addEventListener("submit", async (event) => {
   await loadVideos();
 });
 
+/* PART 1 - REQUIREMENT 2
+   TP TOUCH VOICE
+*/
+
+document.addEventListener("click", function () {
+
+  if (!("speechSynthesis" in window)) return;
+
+  window.speechSynthesis.cancel();
+
+  const tpVoice = new SpeechSynthesisUtterance("T P... T P...");
+
+  tpVoice.lang = "en-IN";
+  tpVoice.pitch = 1.8;
+  tpVoice.rate = 0.85;
+  tpVoice.volume = 1;
+
+  window.speechSynthesis.speak(tpVoice);
+
+});
+
+
 window.addEventListener("load", async () => {
   await checkAdminSession();
 });
