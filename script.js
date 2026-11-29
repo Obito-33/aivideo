@@ -375,13 +375,16 @@ $("generalNavBtn").addEventListener("click", () => {
 
 /* TP VTC - GENERAL PAGE WELCOME VOICE */
 
+/* TP VTC - TAMIL WELCOME VOICE */
+
 $("generalNavBtn").addEventListener("click", () => {
+
   if (!("speechSynthesis" in window)) return;
 
   window.speechSynthesis.cancel();
 
   const welcomeVoice = new SpeechSynthesisUtterance(
-    "வணக்கம்! தமிழ் பசங்க VTC உங்களை அன்புடன் வரவேற்கிறது!"
+    "வணக்கம்! தமிழ் பசங்க வி டி சி உங்களை அன்புடன் வரவேற்கிறது!"
   );
 
   welcomeVoice.lang = "ta-IN";
@@ -390,4 +393,5 @@ $("generalNavBtn").addEventListener("click", () => {
   welcomeVoice.volume = 1;
 
   window.speechSynthesis.speak(welcomeVoice);
+
 });
