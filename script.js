@@ -520,3 +520,16 @@ dragoonDownloadBtn.addEventListener("click", () => {
   link.click();
   link.remove();
 });
+
+
+/* TP & ETS2 QUIZ - BASIC SETUP */
+
+const startQuizBtn = $("startQuizBtn");
+
+startQuizBtn.addEventListener("click", () => {
+  const name = prompt("Enter your name:");
+  if (!name || !name.trim()) return;
+
+  alert("Welcome " + name.trim() + "! TP & ETS2 Quiz is coming next.");
+});
+
