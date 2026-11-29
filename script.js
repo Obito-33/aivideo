@@ -367,5 +367,6 @@ async function loadTPWeather() {
     panel.innerHTML = "<p>📍 Please allow location access to view your local weather.</p>";
   });
 }
+console.log("TP WEATHER BUTTON CONNECTED");
 
 $("generalNavBtn").addEventListener("click", loadTPWeather);
