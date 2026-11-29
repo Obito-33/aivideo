@@ -254,3 +254,16 @@ document.addEventListener("click", function () {
 window.addEventListener("load", async () => {
   await checkAdminSession();
 });
+/* GENERAL AND VIDEOS NAVIGATION */
+
+$("generalNavBtn").addEventListener("click", () => {
+  $("generalPage").classList.remove("hidden");
+  document.querySelector(".hero").classList.add("hidden");
+  document.querySelector(".gallery-section").classList.add("hidden");
+});
+
+$("videosNavBtn").addEventListener("click", () => {
+  $("generalPage").classList.add("hidden");
+  document.querySelector(".hero").classList.remove("hidden");
+  document.querySelector(".gallery-section").classList.remove("hidden");
+});
