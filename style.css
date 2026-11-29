@@ -232,3 +232,41 @@ button,input{font:inherit}.welcome{position:fixed;inset:0;z-index:20;display:gri
   }
 }
 
+/* VOTING SYSTEM DESIGN */
+#votingSection {
+  text-align: center;
+}
+
+#votingPollArea,
+#votingResultArea,
+#adminPollArea {
+  margin-top: 20px;
+  padding: 20px;
+  background: #090b12;
+  border: 1px solid #38435a;
+  border-radius: 12px;
+}
+
+#votingSection input {
+  display: block;
+  width: 100%;
+  margin: 10px 0 18px;
+  padding: 13px;
+  background: #090b12;
+  color: white;
+  border: 1px solid #38435a;
+  border-radius: 8px;
+}
+
+#votingSection button {
+  padding: 12px 22px;
+  margin: 8px;
+  background: linear-gradient(135deg, #f4bd55, #a76b16);
+  color: #090b12;
+  border: none;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+
