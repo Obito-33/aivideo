@@ -391,3 +391,99 @@ button,input{font:inherit}.welcome{position:fixed;inset:0;z-index:20;display:gri
 }
 
 
+/* TP VTC - MOBILE RESPONSIVE DESIGN */
+
+* {
+  box-sizing: border-box;
+}
+
+img,
+video,
+iframe {
+  max-width: 100%;
+}
+
+html,
+body {
+  width: 100%;
+  overflow-x: hidden;
+}
+
+@media (max-width: 768px) {
+
+  .main-content {
+    width: 94%;
+    margin: auto;
+  }
+
+  .topbar {
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .hero {
+    padding: 25px 12px;
+  }
+
+  .gallery-section {
+    padding: 15px 8px;
+  }
+
+  .truck-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .general-card,
+  .dragoon-card {
+    width: 100%;
+    padding: 16px;
+  }
+
+  button {
+    max-width: 100%;
+  }
+
+  input,
+  select,
+  textarea {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+
+  .truck-grid {
+    grid-template-columns: 1fr;
+  }
+
+  h1 {
+    font-size: clamp(22px, 7vw, 30px);
+  }
+
+  h2 {
+    font-size: 21px;
+  }
+
+  .general-card {
+    padding: 13px;
+    margin: 14px 0;
+  }
+
+  button {
+    padding: 11px 15px;
+    font-size: 13px;
+  }
+
+  .welcome {
+    padding: 15px;
+  }
+
+  #divineVerseResult,
+  #feedbackList,
+  #votingPollArea {
+    width: 100%;
+    overflow-wrap: anywhere;
+  }
+}
+
