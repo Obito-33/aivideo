@@ -373,3 +373,22 @@ $("generalNavBtn").addEventListener("click", () => {
   console.log("GENERAL BUTTON CLICKED");
   loadTPWeather();
 });
+
+/* TP VTC - GENERAL PAGE WELCOME VOICE */
+
+$("generalNavBtn").addEventListener("click", () => {
+  if (!("speechSynthesis" in window)) return;
+
+  window.speechSynthesis.cancel();
+
+  const welcomeVoice = new SpeechSynthesisUtterance(
+    "வணக்கம்! தமிழ் பசங்க VTC உங்களை அன்புடன் வரவேற்கிறது!"
+  );
+
+  welcomeVoice.lang = "ta-IN";
+  welcomeVoice.pitch = 1.5;
+  welcomeVoice.rate = 0.85;
+  welcomeVoice.volume = 1;
+
+  window.speechSynthesis.speak(welcomeVoice);
+});
