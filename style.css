@@ -38,3 +38,53 @@ button,input{font:inherit}.welcome{position:fixed;inset:0;z-index:20;display:gri
     height: 55px;
   }
 }
+
+/* TP SOCIAL LINKS */
+.tp-social-links {
+  padding: 45px 20px;
+  margin-top: 40px;
+  text-align: center;
+  background: #101522;
+  border-top: 1px solid #c99b3b;
+}
+
+.tp-social-links h2 {
+  color: #d6ad55;
+  font-family: Orbitron, sans-serif;
+  font-size: 20px;
+}
+
+.tp-social-links p {
+  color: #aaa;
+  letter-spacing: 2px;
+}
+
+.tp-social-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  margin: 25px auto;
+}
+
+.tp-social-grid a {
+  color: #f4d58a;
+  text-decoration: none;
+  border: 1px solid #b58b3b;
+  padding: 13px 20px;
+  border-radius: 10px;
+  transition: .3s;
+}
+
+.tp-social-grid a:hover {
+  background: #b58b3b;
+  color: #080b12;
+  transform: translateY(-4px);
+}
+
+.tp-creator {
+  margin-top: 25px;
+  color: #d6ad55;
+  font-weight: bold;
+  letter-spacing: 3px;
+}
