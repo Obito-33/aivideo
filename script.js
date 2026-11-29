@@ -267,3 +267,26 @@ $("videosNavBtn").addEventListener("click", () => {
   document.querySelector(".hero").classList.remove("hidden");
   document.querySelector(".gallery-section").classList.remove("hidden");
 });
+/* ETS2 TRUCK BRANDS AND MODELS */
+
+const ets2Trucks = [
+  { brand: "DAF", models: ["XF105", "XF Euro 6", "XF", "XG", "XG+", "XD"] },
+  { brand: "IVECO", models: ["Stralis", "Stralis Hi-Way", "S-Way"] },
+  { brand: "MAN", models: ["TGX Euro 5", "TGX Euro 6", "TG3 TGX"] },
+  { brand: "MERCEDES-BENZ", models: ["Actros", "New Actros"] },
+  { brand: "RENAULT", models: ["Magnum", "Premium", "T", "E-Tech T"] },
+  { brand: "SCANIA", models: ["R 2009", "Streamline", "R", "S", "S BEV"] },
+  { brand: "VOLVO", models: ["FH3", "FH4", "FH5", "FH6"] }
+];
+
+const truckGrid = $("truckGrid");
+
+truckGrid.innerHTML = ets2Trucks.map(truck => `
+  <div class="general-card">
+    <h2>${truck.brand}</h2>
+    <ul>
+      ${truck.models.map(model => `<li>${model}</li>`).join("")}
+    </ul>
+    <p>HP, torque, gearbox, fuel tank and speed vary by configuration.</p>
+  </div>
+`).join("");
