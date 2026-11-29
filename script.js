@@ -692,3 +692,225 @@ function escapeQuizText(value) {
     "'": "&#39;"
   })[char]);
 }
+
+/* TAMIL PASANGA VTC - VOTING SYSTEM */
+
+const votingPollArea = $("votingPollArea");
+const votingResultArea = $("votingResultArea");
+const adminPollArea = $("adminPollArea");
+
+const VOTER_TOKEN_KEY = "tp_vtc_voter_token";
+
+function getVoterToken() {
+  let token = localStorage.getItem(VOTER_TOKEN_KEY);
+
+  if (!token) {
+    token = crypto.randomUUID();
+    localStorage.setItem(VOTER_TOKEN_KEY, token);
+  }
+
+  return token;
+}
+
+function updateVotingAdminUI() {
+  adminPollArea.classList.toggle("hidden", !isAdmin);
+}
+
+async function loadVotingPoll() {
+  updateVotingAdminUI();
+
+  votingPollArea.textContent = "Loading voting poll...";
+  votingResultArea.innerHTML = "";
+
+  const { data: polls, error } = await supabaseClient
+    .from("vtc_polls")
+    .select("id, question, created_at")
+    .eq("is_active", true)
+    .order("created_at", { ascending: false })
+    .limit(1);
+
+  if (error) {
+    votingPollArea.textContent = "Could not load poll: " + error.message;
+    console.error(error);
+    return;
+  }
+
+  if (!polls || polls.length === 0) {
+    votingPollArea.textContent = "No active voting poll available.";
+    return;
+  }
+
+  const poll = polls[0];
+
+  const { data: options, error: optionError } = await supabaseClient
+    .from("vtc_poll_options")
+    .select("id, option_text")
+    .eq("poll_id", poll.id)
+    .order("id");
+
+  if (optionError) {
+    votingPollArea.textContent = "Could not load voting options.";
+    console.error(optionError);
+    return;
+  }
+
+  votingPollArea.innerHTML = "";
+
+  const heading = document.createElement("h3");
+  heading.textContent = poll.question;
+  votingPollArea.appendChild(heading);
+
+  options.forEach(option => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = "🗳️ " + option.option_text;
+
+    button.addEventListener("click", () => {
+      submitVotingPoll(poll.id, option.id);
+    });
+
+    votingPollArea.appendChild(button);
+  });
+
+  const resultButton = document.createElement("button");
+  resultButton.type = "button";
+  resultButton.textContent = "📊 VIEW RESULTS";
+  resultButton.addEventListener("click", () => {
+    showVotingResults(poll.id);
+  });
+
+  votingPollArea.appendChild(resultButton);
+}
+
+async function submitVotingPoll(pollId, optionId) {
+  const votedKey = "tp_vtc_voted_" + pollId;
+
+  if (localStorage.getItem(votedKey)) {
+    alert("You have already voted in this poll!");
+    return;
+  }
+
+  const voterToken = getVoterToken();
+
+  const { error } = await supabaseClient
+    .from("vtc_poll_votes")
+    .insert({
+      poll_id: pollId,
+      option_id: optionId,
+      voter_token: voterToken
+    });
+
+  if (error) {
+    if (error.code === "23505") {
+      localStorage.setItem(votedKey, "yes");
+      alert("You have already voted in this poll!");
+    } else {
+      alert("Vote failed: " + error.message);
+    }
+    return;
+  }
+
+  localStorage.setItem(votedKey, "yes");
+
+  alert("Your vote has been submitted successfully!");
+
+  await showVotingResults(pollId);
+}
+
+async function showVotingResults(pollId) {
+  votingResultArea.textContent = "Loading results...";
+
+  const { data, error } = await supabaseClient.rpc(
+    "get_poll_results",
+    { p_poll_id: pollId }
+  );
+
+  if (error) {
+    votingResultArea.textContent =
+      "Could not load results: " + error.message;
+    console.error(error);
+    return;
+  }
+
+  votingResultArea.innerHTML = "<h3>📊 VOTING RESULTS</h3>";
+
+  data.forEach(item => {
+    const line = document.createElement("p");
+    line.textContent =
+      item.option_text + " — " + item.vote_count + " votes";
+
+    votingResultArea.appendChild(line);
+  });
+}
+
+/* ADMIN - CREATE POLL */
+
+$("createPollBtn").addEventListener("click", async () => {
+  if (!isAdmin) {
+    alert("Admin login required!");
+    return;
+  }
+
+  const question = $("pollQuestion").value.trim();
+  const option1 = $("pollOption1").value.trim();
+  const option2 = $("pollOption2").value.trim();
+
+  if (!question || !option1 || !option2) {
+    alert("Please fill in the question and both options.");
+    return;
+  }
+
+  const createButton = $("createPollBtn");
+  createButton.disabled = true;
+  createButton.textContent = "CREATING...";
+
+  try {
+    const { data: poll, error: pollError } = await supabaseClient
+      .from("vtc_polls")
+      .insert({ question: question })
+      .select("id")
+      .single();
+
+    if (pollError) throw pollError;
+
+    const { error: optionsError } = await supabaseClient
+      .from("vtc_poll_options")
+      .insert([
+        { poll_id: poll.id, option_text: option1 },
+        { poll_id: poll.id, option_text: option2 }
+      ]);
+
+    if (optionsError) throw optionsError;
+
+    $("pollQuestion").value = "";
+    $("pollOption1").value = "";
+    $("pollOption2").value = "";
+
+    alert("New voting poll created successfully!");
+
+    await loadVotingPoll();
+
+  } catch (error) {
+    console.error("Voting poll error:", error);
+    alert("Could not create poll: " + error.message);
+  } finally {
+    createButton.disabled = false;
+    createButton.textContent = "CREATE POLL";
+  }
+});
+
+/* REFRESH ADMIN ACCESS AFTER LOGIN */
+
+supabaseClient.auth.onAuthStateChange(() => {
+  setTimeout(() => {
+    updateVotingAdminUI();
+    loadVotingPoll();
+  }, 0);
+});
+
+/* LOAD VOTING SYSTEM */
+
+window.addEventListener("load", () => {
+  loadVotingPoll();
+});
+
