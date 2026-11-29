@@ -255,17 +255,30 @@ window.addEventListener("load", async () => {
 });
 /* GENERAL AND VIDEOS NAVIGATION */
 
+
+/* VIDEOS, GENERAL AND DRAGOON NAVIGATION */
+
 $("generalNavBtn").addEventListener("click", () => {
   $("generalPage").classList.remove("hidden");
+  $("dragoonPage").classList.add("hidden");
   document.querySelector(".hero").classList.add("hidden");
   document.querySelector(".gallery-section").classList.add("hidden");
 });
 
 $("videosNavBtn").addEventListener("click", () => {
   $("generalPage").classList.add("hidden");
+  $("dragoonPage").classList.add("hidden");
   document.querySelector(".hero").classList.remove("hidden");
   document.querySelector(".gallery-section").classList.remove("hidden");
 });
+
+$("dragoonNavBtn").addEventListener("click", () => {
+  $("generalPage").classList.add("hidden");
+  $("dragoonPage").classList.remove("hidden");
+  document.querySelector(".hero").classList.add("hidden");
+  document.querySelector(".gallery-section").classList.add("hidden");
+});
+
 /* ETS2 TRUCK BRANDS AND MODELS */
 
 const ets2Trucks = [
