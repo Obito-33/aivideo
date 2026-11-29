@@ -290,3 +290,82 @@ truckGrid.innerHTML = ets2Trucks.map(truck => `
     <p>HP, torque, gearbox, fuel tank and speed vary by configuration.</p>
   </div>
 `).join("");
+/* TP VTC - AUTOMATIC LIVE WEATHER */
+
+async function loadTPWeather() {
+  const panel = $("weatherPanel");
+
+  panel.innerHTML = "<p>📍 Detecting your location...</p>";
+
+  if (!navigator.geolocation) {
+    panel.innerHTML = "<p>Location is not supported by your browser.</p>";
+    return;
+  }
+
+  navigator.geolocation.getCurrentPosition(async (position) => {
+    try {
+      const lat = position.coords.latitude;
+      const lon = position.coords.longitude;
+
+      panel.innerHTML = "<p>Loading live weather...</p>";
+
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&hourly=precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=7`;
+
+      const response = await fetch(url);
+      if (!response.ok) throw new Error("Weather unavailable");
+
+      const data = await response.json();
+      const current = data.current;
+      const daily = data.daily;
+
+      const weatherNames = {
+        0: "Clear Sky ☀️",
+        1: "Mainly Clear 🌤️",
+        2: "Partly Cloudy ⛅",
+        3: "Cloudy ☁️",
+        45: "Fog 🌫️",
+        48: "Fog 🌫️",
+        51: "Light Drizzle 🌦️",
+        61: "Rain 🌧️",
+        63: "Moderate Rain 🌧️",
+        65: "Heavy Rain ⛈️",
+        80: "Rain Showers 🌦️",
+        95: "Thunderstorm ⛈️"
+      };
+
+      const hourIndex = Math.max(0,
+        data.hourly.time.findIndex(t => t >= current.time)
+      );
+
+      const rain = data.hourly.precipitation_probability[hourIndex] ?? "N/A";
+
+      panel.innerHTML = `
+        <h2>${weatherNames[current.weather_code] || "Weather Update"}</h2>
+        <h1>${current.temperature_2m}°C</h1>
+        <p>Feels like: ${current.apparent_temperature}°C</p>
+        <p>💧 Humidity: ${current.relative_humidity_2m}%</p>
+        <p>💨 Wind: ${current.wind_speed_10m} km/h</p>
+        <p>🌧️ Rain Probability: ${rain}%</p>
+        <h3>7 DAY FORECAST</h3>
+        <div class="weather-days">
+          ${daily.time.map((day, i) => `
+            <div class="weather-day">
+              <b>${new Date(day + "T12:00:00").toLocaleDateString("en-IN", {weekday:"short"})}</b>
+              <p>${weatherNames[daily.weather_code[i]] || "Weather"}</p>
+              <p>${daily.temperature_2m_max[i]}° / ${daily.temperature_2m_min[i]}°C</p>
+            </div>
+          `).join("")}
+        </div>
+      `;
+
+    } catch (error) {
+      panel.innerHTML = "<p>Weather could not load. Please try again.</p>";
+      console.error(error);
+    }
+
+  }, () => {
+    panel.innerHTML = "<p>📍 Please allow location access to view your local weather.</p>";
+  });
+}
+
+$("generalNavBtn").addEventListener("click", loadTPWeather);
