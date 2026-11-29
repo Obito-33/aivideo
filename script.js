@@ -398,25 +398,39 @@ $("generalNavBtn").addEventListener("click", () => {
 
 /* DRAGOON AI GENERATOR - DAILY LIMIT UI */
 
+
+/* DRAGOON AI GENERATOR - FLUX IMAGE GENERATION */
+
 const dragoonGenerateBtn = $("dragoonGenerateBtn");
 const dragoonCount = $("dragoonCount");
 const dragoonResult = $("dragoonResult");
 const dragoonDownloadBtn = $("dragoonDownloadBtn");
 
 const DRAGOON_LIMIT = 3;
-const today = new Date().toLocaleDateString("en-CA");
+
+const DRAGOON_WORKER_URL =
+  "https://tp-dragoon-ai.jamaltyson378.workers.dev/";
+
+const now = new Date();
+const today =
+  now.getFullYear() + "-" +
+  String(now.getMonth() + 1).padStart(2, "0") + "-" +
+  String(now.getDate()).padStart(2, "0");
+
 const storageKey = "tp_dragoon_" + today;
 
 function updateDragoonCount() {
   const used = Number(localStorage.getItem(storageKey) || 0);
+
   dragoonCount.textContent =
     `Daily Free Generations: ${Math.max(0, DRAGOON_LIMIT - used)} / 3`;
 }
 
 updateDragoonCount();
 
-dragoonGenerateBtn.addEventListener("click", () => {
+dragoonGenerateBtn.addEventListener("click", async () => {
   const used = Number(localStorage.getItem(storageKey) || 0);
+  const prompt = $("dragoonPrompt").value.trim();
 
   if (used >= DRAGOON_LIMIT) {
     dragoonResult.textContent =
@@ -424,17 +438,72 @@ dragoonGenerateBtn.addEventListener("click", () => {
     return;
   }
 
-  const prompt = $("dragoonPrompt").value.trim();
-
   if (!prompt) {
     dragoonResult.textContent =
       "Please describe your image first.";
     return;
   }
 
-  dragoonResult.textContent =
-    "AI image generation service is not connected yet. Your prompt is ready for the next integration.";
-
+  dragoonGenerateBtn.disabled = true;
   dragoonDownloadBtn.classList.add("hidden");
+  dragoonResult.textContent =
+    "🔥 DRAGOON AI is creating your image... Please wait.";
+
+  try {
+    const response = await fetch(DRAGOON_WORKER_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        prompt: prompt
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success || !data.image) {
+      throw new Error(data.error || "Image generation failed.");
+    }
+
+    localStorage.setItem(storageKey, used + 1);
+    updateDragoonCount();
+
+    dragoonResult.innerHTML = "";
+
+    const image = document.createElement("img");
+    image.src = data.image;
+    image.alt = "DRAGOON AI Generated Image";
+
+    dragoonResult.appendChild(image);
+
+    dragoonDownloadBtn.classList.remove("hidden");
+
+    dragoonResult.scrollIntoView({
+      behavior: "smooth",
+      block: "center"
+    });
+
+  } catch (error) {
+    console.error("DRAGOON AI Error:", error);
+
+    dragoonResult.textContent =
+      "Image generation failed: " + error.message;
+  } finally {
+    dragoonGenerateBtn.disabled = false;
+  }
 });
 
+dragoonDownloadBtn.addEventListener("click", () => {
+  const image = dragoonResult.querySelector("img");
+
+  if (!image) return;
+
+  const link = document.createElement("a");
+  link.href = image.src;
+  link.download = "TP-DRAGOON-AI-" + Date.now() + ".jpg";
+
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+});
