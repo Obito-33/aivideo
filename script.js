@@ -395,3 +395,46 @@ $("generalNavBtn").addEventListener("click", () => {
   window.speechSynthesis.speak(welcomeVoice);
 
 });
+
+/* DRAGOON AI GENERATOR - DAILY LIMIT UI */
+
+const dragoonGenerateBtn = $("dragoonGenerateBtn");
+const dragoonCount = $("dragoonCount");
+const dragoonResult = $("dragoonResult");
+const dragoonDownloadBtn = $("dragoonDownloadBtn");
+
+const DRAGOON_LIMIT = 3;
+const today = new Date().toLocaleDateString("en-CA");
+const storageKey = "tp_dragoon_" + today;
+
+function updateDragoonCount() {
+  const used = Number(localStorage.getItem(storageKey) || 0);
+  dragoonCount.textContent =
+    `Daily Free Generations: ${Math.max(0, DRAGOON_LIMIT - used)} / 3`;
+}
+
+updateDragoonCount();
+
+dragoonGenerateBtn.addEventListener("click", () => {
+  const used = Number(localStorage.getItem(storageKey) || 0);
+
+  if (used >= DRAGOON_LIMIT) {
+    dragoonResult.textContent =
+      "Daily limit reached! Come back tomorrow.";
+    return;
+  }
+
+  const prompt = $("dragoonPrompt").value.trim();
+
+  if (!prompt) {
+    dragoonResult.textContent =
+      "Please describe your image first.";
+    return;
+  }
+
+  dragoonResult.textContent =
+    "AI image generation service is not connected yet. Your prompt is ready for the next integration.";
+
+  dragoonDownloadBtn.classList.add("hidden");
+});
+
