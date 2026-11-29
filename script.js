@@ -233,21 +233,20 @@ $("uploadForm").addEventListener("submit", async (event) => {
    TP TOUCH VOICE
 */
 
-document.addEventListener("click", function () {
+document.addEventListener("click", function (event) {
+  if (event.target.closest("#generalNavBtn")) return;
 
   if (!("speechSynthesis" in window)) return;
 
   window.speechSynthesis.cancel();
 
   const tpVoice = new SpeechSynthesisUtterance("T P... T P...");
-
   tpVoice.lang = "en-IN";
   tpVoice.pitch = 1.8;
   tpVoice.rate = 0.85;
   tpVoice.volume = 1;
 
   window.speechSynthesis.speak(tpVoice);
-
 });
 
 
