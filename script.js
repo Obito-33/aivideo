@@ -1046,3 +1046,131 @@ checkAdminSession = async function () {
   }
 };
 
+
+/* TP VTC - DAILY DIVINE VERSES */
+
+const divineVerses = {
+  jesus: [
+    {
+      ref: "Psalm 23:1",
+      en: "The Lord is my shepherd; I shall not want.",
+      ta: "கர்த்தர் என் மேய்ப்பராயிருக்கிறார்; எனக்குக் குறைவில்லை.",
+    },
+    {
+      ref: "Matthew 11:28",
+      en: "Come to me, all who are weary, and I will give you rest.",
+      ta: "வருத்தப்பட்டுப் பாரஞ்சுமக்கிறவர்களே, என்னிடத்தில் வாருங்கள்; நான் உங்களுக்கு இளைப்பாறுதல் தருவேன்.",
+    },
+    {
+      ref: "Philippians 4:6",
+      en: "Do not be anxious about anything. Bring your requests to God in prayer.",
+      ta: "எதைக்குறித்தும் கவலைப்படாமல், ஜெபத்தினால் உங்கள் விண்ணப்பங்களை தேவனுக்குத் தெரியப்படுத்துங்கள்.",
+    }
+  ],
+
+  shivan: [
+    {
+      ref: "Shiva Purana – Daily Reflection",
+      en: "Remember Lord Shiva with devotion. Let truth, kindness and self-control guide your life.",
+      ta: "சிவபெருமானை பக்தியுடன் நினையுங்கள். உண்மை, கருணை, சுயக்கட்டுப்பாடு உங்கள் வாழ்க்கையை வழிநடத்தட்டும்."
+    },
+    {
+      ref: "Shiva Purana – Daily Reflection",
+      en: "Let go of pride and anger. Walk the path of devotion and inner peace.",
+      ta: "ஆணவத்தையும் கோபத்தையும் விடுங்கள். பக்தி மற்றும் மன அமைதியின் பாதையில் செல்லுங்கள்."
+    },
+    {
+      ref: "Shiva Purana – Daily Reflection",
+      en: "See goodness in others and fill your heart with compassion.",
+      ta: "மற்றவர்களிடம் நல்லதைப் பாருங்கள்; உங்கள் உள்ளத்தில் கருணையை வளர்த்துக்கொள்ளுங்கள்."
+    }
+  ],
+
+  allah: [
+    {
+      ref: "Qur'an 2:286",
+      en: "Allah does not burden a soul beyond what it can bear.",
+      ta: "எந்த ஓர் ஆன்மாவிற்கும் அதன் சக்திக்கு மீறி அல்லாஹ் சுமையை ஏற்படுத்துவதில்லை."
+    },
+    {
+      ref: "Qur'an 13:28",
+      en: "Surely, in the remembrance of Allah hearts find peace.",
+      ta: "அல்லாஹ்வை நினைவுகூர்வதன் மூலம் உள்ளங்கள் அமைதி பெறுகின்றன."
+    },
+    {
+      ref: "Qur'an 94:5-6",
+      en: "Indeed, with hardship comes ease.",
+      ta: "நிச்சயமாக துன்பத்துடன் இலகுவும் இருக்கிறது."
+    }
+  ]
+};
+
+function getDivineDayIndex() {
+  const today = new Date();
+  const start = new Date(today.getFullYear(), 0, 0);
+  const day = Math.floor((today - start) / 86400000);
+  return day;
+}
+
+function createDivineCard(title, verse, language) {
+  const card = document.createElement("div");
+  card.className = "divine-verse-card";
+
+  const heading = document.createElement("h3");
+  heading.textContent = title;
+
+  const message = document.createElement("p");
+  message.textContent = language === "ta" ? verse.ta : verse.en;
+
+  const reference = document.createElement("small");
+  reference.textContent = "Source: " + verse.ref;
+
+  card.append(heading, message, reference);
+  return card;
+}
+
+$("getDivineVerseBtn").addEventListener("click", () => {
+  const name = $("divineName").value.trim();
+  const language = $("divineLanguage").value;
+  const choice = $("divineChoice").value;
+  const result = $("divineVerseResult");
+
+  result.innerHTML = "";
+
+  if (!name) {
+    result.textContent = language === "ta"
+      ? "தயவுசெய்து உங்கள் பெயரை உள்ளிடுங்கள்."
+      : "Please enter your name.";
+    return;
+  }
+
+  const dayIndex = getDivineDayIndex();
+
+  const welcome = document.createElement("h3");
+  welcome.textContent = language === "ta"
+    ? `வணக்கம் ${name}! இன்றைய ஆன்மீக சிந்தனைகள்`
+    : `Welcome ${name}! Today's Divine Reflections`;
+
+  result.appendChild(welcome);
+
+  const selected = choice === "all"
+    ? ["jesus", "shivan", "allah"]
+    : [choice];
+
+  const titles = {
+    jesus: language === "ta" ? "இயேசு – Holy Bible" : "Jesus – Holy Bible",
+    shivan: language === "ta" ? "சிவபெருமான் – சிவ புராணம்" : "Shiva – Shiva Purana",
+    allah: language === "ta" ? "அல்லாஹ் – Holy Qur'an" : "Allah – Holy Qur'an"
+  };
+
+  selected.forEach(god => {
+    const verses = divineVerses[god];
+    const verse = verses[dayIndex % verses.length];
+
+    result.appendChild(
+      createDivineCard(titles[god], verse, language)
+    );
+  });
+});
+
+
