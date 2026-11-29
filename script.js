@@ -524,12 +524,167 @@ dragoonDownloadBtn.addEventListener("click", () => {
 
 /* TP & ETS2 QUIZ - BASIC SETUP */
 
+
+/* TP & ETS2 KNOWLEDGE CHALLENGE */
+
+const quizQuestions = {
+  en: [
+    { q: "Which truck brand is famous for the S-Way?", o: ["Volvo", "IVECO", "Scania", "MAN"], a: 1 },
+    { q: "Which company makes the TGX truck?", o: ["MAN", "DAF", "Renault", "Mercedes-Benz"], a: 0 },
+    { q: "What does HP mean in truck engines?", o: ["High Pressure", "Horsepower", "Heavy Power", "Heat Performance"], a: 1 },
+    { q: "Which game is ETS2?", o: ["Euro Train Simulator 2", "Euro Truck Simulator 2", "European Travel 2", "Extreme Truck Series 2"], a: 1 },
+    { q: "Which company makes the FH series?", o: ["Volvo", "DAF", "IVECO", "MAN"], a: 0 },
+    { q: "What is the main purpose of a retarder?", o: ["Increase speed", "Reduce fuel tank size", "Help slow the truck", "Increase cargo weight"], a: 2 },
+    { q: "What does VTC mean in TruckersMP?", o: ["Virtual Trucking Company", "Vehicle Travel Control", "Virtual Transport Course", "Vehicle Truck Club"], a: 0 },
+    { q: "Which is the official name of our community?", o: ["Tamil Drivers Club", "Tamil Pasanga VTC", "South Truck Team", "Indian Truck Group"], a: 1 },
+    { q: "What is our website's motto?", o: ["Drive Alone", "Speed Is Everything", "Brotherhood Forever", "Only Heavy Trucks"], a: 2 },
+    { q: "Which platform is used by our website to store videos?", o: ["Supabase", "Paint", "Calculator", "Notepad"], a: 0 }
+  ],
+  ta: [
+    { q: "S-Way என்ற டிரக் எந்த நிறுவனத்தைச் சேர்ந்தது?", o: ["Volvo", "IVECO", "Scania", "MAN"], a: 1 },
+    { q: "TGX டிரக்கை தயாரிக்கும் நிறுவனம் எது?", o: ["MAN", "DAF", "Renault", "Mercedes-Benz"], a: 0 },
+    { q: "டிரக் எஞ்சினில் HP என்பதன் பொருள் என்ன?", o: ["High Pressure", "Horsepower", "Heavy Power", "Heat Performance"], a: 1 },
+    { q: "ETS2 என்பது எந்த விளையாட்டு?", o: ["Euro Train Simulator 2", "Euro Truck Simulator 2", "European Travel 2", "Extreme Truck Series 2"], a: 1 },
+    { q: "FH டிரக் தொடரை தயாரிக்கும் நிறுவனம் எது?", o: ["Volvo", "DAF", "IVECO", "MAN"], a: 0 },
+    { q: "Retarder-ன் முக்கிய பயன்பாடு என்ன?", o: ["வேகத்தை அதிகரிக்க", "எரிபொருள் டேங்கை குறைக்க", "டிரக்கின் வேகத்தைக் குறைக்க உதவ", "சரக்கு எடையை அதிகரிக்க"], a: 2 },
+    { q: "TruckersMP-ல் VTC என்பதன் விரிவாக்கம் என்ன?", o: ["Virtual Trucking Company", "Vehicle Travel Control", "Virtual Transport Course", "Vehicle Truck Club"], a: 0 },
+    { q: "நமது சமூகத்தின் சரியான பெயர் என்ன?", o: ["Tamil Drivers Club", "Tamil Pasanga VTC", "South Truck Team", "Indian Truck Group"], a: 1 },
+    { q: "நமது இணையதளத்தின் Motto என்ன?", o: ["Drive Alone", "Speed Is Everything", "Brotherhood Forever", "Only Heavy Trucks"], a: 2 },
+    { q: "நமது இணையதளத்தில் வீடியோக்களை சேமிக்க பயன்படுத்துவது எது?", o: ["Supabase", "Paint", "Calculator", "Notepad"], a: 0 }
+  ]
+};
+
+let quizIndex = 0;
+let quizScore = 0;
+let quizPlayer = "";
+let quizLang = "en";
+
 const startQuizBtn = $("startQuizBtn");
+const quizArea = $("quizArea");
+const quizResult = $("quizResult");
 
 startQuizBtn.addEventListener("click", () => {
-  const name = prompt("Enter your name:");
-  if (!name || !name.trim()) return;
+  quizPlayer = $("quizPlayerName").value.trim();
+  quizLang = $("quizLanguage").value;
 
-  alert("Welcome " + name.trim() + "! TP & ETS2 Quiz is coming next.");
+  if (!quizPlayer) {
+    alert(quizLang === "ta" ? "உங்கள் பெயரை உள்ளிடவும்!" : "Please enter your name!");
+    $("quizPlayerName").focus();
+    return;
+  }
+
+  quizIndex = 0;
+  quizScore = 0;
+  quizResult.innerHTML = "";
+  showQuizQuestion();
 });
 
+function showQuizQuestion() {
+  const questions = quizQuestions[quizLang];
+  const question = questions[quizIndex];
+
+  quizArea.innerHTML = `
+    <h3>${quizLang === "ta" ? "கேள்வி" : "Question"} ${quizIndex + 1} / 10</h3>
+    <h3>${question.q}</h3>
+    <div class="quiz-options">
+      ${question.o.map((option, index) => `
+        <button type="button" class="quiz-option" data-answer="${index}">
+          ${option}
+        </button>
+      `).join("")}
+    </div>
+  `;
+
+  quizArea.querySelectorAll(".quiz-option").forEach(button => {
+    button.addEventListener("click", () => {
+      const selected = Number(button.dataset.answer);
+      if (selected === question.a) quizScore++;
+
+      quizIndex++;
+
+      if (quizIndex < questions.length) {
+        showQuizQuestion();
+      } else {
+        showQuizResult();
+      }
+    });
+  });
+}
+
+function showQuizResult() {
+  quizArea.innerHTML = "";
+
+  const certificateMark =
+    quizScore === 10 ? 10 :
+    quizScore === 9 ? 9 : 8;
+
+  quizResult.innerHTML = `
+    <div id="quizCertificate">
+      <h2>🏆 TAMIL PASANGA VTC</h2>
+      <h3>KNOWLEDGE CHALLENGE CERTIFICATE</h3>
+      <p>${quizLang === "ta" ? "வழங்கப்படுகிறது" : "This certificate is proudly presented to"}</p>
+      <h1>${escapeQuizText(quizPlayer)}</h1>
+      <h2>${quizScore} / 10</h2>
+      <p>${quizLang === "ta" ? "சான்றிதழ் மதிப்பெண்" : "Certificate Mark"}: ${certificateMark} / 10</p>
+      <h3>BROTHERHOOD FOREVER ❤️</h3>
+    </div>
+    <button type="button" id="quizRestartBtn">
+      ${quizLang === "ta" ? "மீண்டும் விளையாடு" : "PLAY AGAIN"}
+    </button>
+    <button type="button" id="quizPrintBtn">
+      ${quizLang === "ta" ? "சான்றிதழ் பதிவிறக்கம் / Print" : "DOWNLOAD CERTIFICATE"}
+    </button>
+  `;
+
+  $("quizRestartBtn").addEventListener("click", () => {
+    quizResult.innerHTML = "";
+    quizIndex = 0;
+    quizScore = 0;
+    showQuizQuestion();
+  });
+
+  $("quizPrintBtn").addEventListener("click", () => {
+    const certificate = $("quizCertificate").outerHTML;
+    const printWindow = window.open("", "_blank");
+
+    if (!printWindow) {
+      alert("Please allow pop-ups to print the certificate.");
+      return;
+    }
+
+    printWindow.document.write(`
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <title>TP VTC Certificate</title>
+        <style>
+          body { font-family: Arial; text-align: center; padding: 30px; }
+          #quizCertificate {
+            border: 8px double #b8860b;
+            padding: 45px 20px;
+            margin: 20px auto;
+            max-width: 750px;
+          }
+          h1 { font-size: 38px; color: #9b6b12; }
+          h2 { color: #9b6b12; }
+        </style>
+      </head>
+      <body>${certificate}</body>
+      </html>
+    `);
+
+    printWindow.document.close();
+    printWindow.focus();
+    printWindow.print();
+  });
+}
+
+function escapeQuizText(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
