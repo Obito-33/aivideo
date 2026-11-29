@@ -369,4 +369,7 @@ async function loadTPWeather() {
 }
 console.log("TP WEATHER BUTTON CONNECTED");
 
-$("generalNavBtn").addEventListener("click", loadTPWeather);
+$("generalNavBtn").addEventListener("click", () => {
+  console.log("GENERAL BUTTON CLICKED");
+  loadTPWeather();
+});
