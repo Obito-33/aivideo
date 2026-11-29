@@ -620,7 +620,11 @@ function showQuizResult() {
 
   quizResult.innerHTML = `
     <div id="quizCertificate">
-      <h2>🏆 TAMIL PASANGA VTC</h2>
+    <img
+     src="https://obito-33.github.io/aivideo/tamilpasangalogo.jpeg"
+     alt="TAMIL PASANGA VTC Logo"
+     style="width:130px;height:130px;object-fit:contain;display:block;margin:0 auto 20px;">
+     <h2>🏆 TAMIL PASANGA VTC</h2>
       <h3>KNOWLEDGE CHALLENGE CERTIFICATE</h3>
       <p>${quizLang === "ta" ? "வழங்கப்படுகிறது" : "This certificate is proudly presented to"}</p>
       <h1>${escapeQuizText(quizPlayer)}</h1>
