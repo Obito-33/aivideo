@@ -920,3 +920,129 @@ window.addEventListener("load", () => {
   loadVotingPoll();
 });
 
+
+/* TP VTC - MEMBER FEEDBACK SYSTEM */
+
+const submitFeedbackBtn = $("submitFeedbackBtn");
+
+submitFeedbackBtn.addEventListener("click", async () => {
+  const name = $("feedbackName").value.trim();
+  const rating = Number($("feedbackRating").value);
+  const feedback = $("feedbackMessage").value.trim();
+  const suggestion = $("feedbackSuggestion").value.trim();
+
+  if (!name || !feedback) {
+    setStatus(
+      "feedbackStatus",
+      "Please enter your name and feedback.",
+      true
+    );
+    return;
+  }
+
+  submitFeedbackBtn.disabled = true;
+  submitFeedbackBtn.textContent = "SUBMITTING...";
+
+  try {
+    const { error } = await supabaseClient
+      .from("vtc_feedback")
+      .insert({
+        member_name: name,
+        rating: rating,
+        feedback: feedback,
+        suggestion: suggestion || null
+      });
+
+    if (error) throw error;
+
+    $("feedbackName").value = "";
+    $("feedbackMessage").value = "";
+    $("feedbackSuggestion").value = "";
+    $("feedbackRating").value = "5";
+
+    setStatus(
+      "feedbackStatus",
+      "Thank you! Your feedback was submitted successfully."
+    );
+
+  } catch (error) {
+    console.error("Feedback error:", error);
+
+    setStatus(
+      "feedbackStatus",
+      "Feedback failed: " + error.message,
+      true
+    );
+  } finally {
+    submitFeedbackBtn.disabled = false;
+    submitFeedbackBtn.textContent = "SUBMIT FEEDBACK";
+  }
+});
+
+/* ADMIN - LOAD MEMBER FEEDBACK */
+
+async function loadAdminFeedback() {
+  if (!isAdmin) return;
+
+  $("adminFeedbackArea").classList.remove("hidden");
+
+  const list = $("feedbackList");
+  list.textContent = "Loading feedback...";
+
+  const { data, error } = await supabaseClient
+    .from("vtc_feedback")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    list.textContent = "Could not load feedback: " + error.message;
+    console.error(error);
+    return;
+  }
+
+  list.innerHTML = "";
+
+  if (!data.length) {
+    list.textContent = "No feedback received yet.";
+    return;
+  }
+
+  data.forEach(item => {
+    const card = document.createElement("div");
+    card.className = "general-card";
+
+    const name = document.createElement("h3");
+    name.textContent = item.member_name;
+
+    const rating = document.createElement("p");
+    rating.textContent = "Rating: " + "⭐".repeat(item.rating);
+
+    const message = document.createElement("p");
+    message.textContent = "Feedback: " + item.feedback;
+
+    const suggestion = document.createElement("p");
+    suggestion.textContent =
+      "Suggestion: " + (item.suggestion || "None");
+
+    const date = document.createElement("small");
+    date.textContent = new Date(item.created_at).toLocaleString();
+
+    card.append(name, rating, message, suggestion, date);
+    list.appendChild(card);
+  });
+}
+
+/* UPDATE ADMIN FEEDBACK ACCESS */
+
+const originalFeedbackCheck = checkAdminSession;
+
+checkAdminSession = async function () {
+  await originalFeedbackCheck();
+
+  if (isAdmin) {
+    await loadAdminFeedback();
+  } else {
+    $("adminFeedbackArea").classList.add("hidden");
+  }
+};
+
