@@ -123,3 +123,112 @@ button,input{font:inherit}.welcome{position:fixed;inset:0;z-index:20;display:gri
     padding: 16px;
   }
 }
+
+/* DRAGOON AI GENERATOR */
+
+.dragoon-page {
+  padding: 35px 0;
+  color: #fff;
+}
+
+.dragoon-header {
+  text-align: center;
+  padding: 35px 15px;
+  background: linear-gradient(135deg, #171323, #09111e);
+  border: 1px solid #d49b36;
+  border-radius: 15px;
+  margin-bottom: 25px;
+}
+
+.dragoon-header h1 {
+  color: #f4bd55;
+  font-family: Orbitron, sans-serif;
+  font-size: clamp(24px, 5vw, 38px);
+}
+
+.dragoon-header p {
+  color: #fff;
+  letter-spacing: 3px;
+  font-weight: bold;
+}
+
+.dragoon-header span {
+  color: #f4bd55;
+}
+
+.dragoon-card {
+  max-width: 750px;
+  margin: auto;
+  padding: 25px;
+  background: #121725;
+  border: 1px solid #283044;
+  border-radius: 15px;
+}
+
+.dragoon-card h2 {
+  color: #f4bd55;
+  font-family: Orbitron, sans-serif;
+  margin-bottom: 20px;
+}
+
+.dragoon-card label {
+  display: block;
+  margin: 18px 0 8px;
+  color: #f4bd55;
+}
+
+.dragoon-card select,
+.dragoon-card textarea {
+  width: 100%;
+  padding: 13px;
+  color: #fff;
+  background: #090b12;
+  border: 1px solid #38435a;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.dragoon-card textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+#dragoonCount {
+  color: #f4bd55;
+  margin: 20px 0;
+  font-weight: bold;
+}
+
+#dragoonGenerateBtn,
+#dragoonDownloadBtn {
+  display: inline-block;
+  padding: 13px 22px;
+  background: linear-gradient(135deg, #f4bd55, #a76b16);
+  color: #090b12;
+  border: 0;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+#dragoonResult {
+  margin-top: 25px;
+  min-height: 150px;
+  padding: 15px;
+  background: #090b12;
+  border: 1px dashed #59647a;
+  border-radius: 10px;
+  text-align: center;
+}
+
+#dragoonResult img {
+  max-width: 100%;
+  border-radius: 10px;
+}
+
+@media(max-width:600px) {
+  .dragoon-card {
+    padding: 16px;
+  }
+}
+
