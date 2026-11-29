@@ -269,4 +269,62 @@ button,input{font:inherit}.welcome{position:fixed;inset:0;z-index:20;display:gri
   cursor: pointer;
 }
 
+/* TP VTC MEMBER FEEDBACK DESIGN */
+
+#feedbackSection {
+  text-align: left;
+}
+
+#feedbackSection h2 {
+  text-align: center;
+  color: #f4bd55;
+}
+
+#feedbackSection label {
+  display: block;
+  margin: 15px 0 8px;
+  color: #f4bd55;
+  font-weight: bold;
+}
+
+#feedbackSection input,
+#feedbackSection select,
+#feedbackSection textarea {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px;
+  margin-bottom: 15px;
+  background: #090b12;
+  color: white;
+  border: 1px solid #38435a;
+  border-radius: 8px;
+  font: inherit;
+}
+
+#feedbackSection textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+#feedbackSection button {
+  padding: 13px 22px;
+  background: linear-gradient(135deg, #f4bd55, #a76b16);
+  color: #090b12;
+  border: none;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+#feedbackStatus {
+  color: #f4bd55;
+  margin-top: 15px;
+}
+
+#feedbackList {
+  margin-top: 15px;
+  color: white;
+}
+
 
