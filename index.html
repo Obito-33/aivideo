@@ -67,13 +67,33 @@
     <h2>🌦️ LIVE WEATHER REPORT</h2>
     <div id="weatherPanel">Weather information will appear here.</div>
   </div>
+
 <div class="general-card" id="quizSection">
   <h2>🏆 TP & ETS2 KNOWLEDGE CHALLENGE</h2>
   <p>Test your Tamil Pasanga VTC and ETS2 knowledge!</p>
+
+  <label for="quizPlayerName">Enter Your Name</label>
+  <input
+    type="text"
+    id="quizPlayerName"
+    placeholder="Your name"
+    maxlength="40"
+  >
+
+  <label for="quizLanguage">Choose Language</label>
+  <select id="quizLanguage">
+    <option value="en">English</option>
+    <option value="ta">தமிழ்</option>
+  </select>
+
   <button id="startQuizBtn" type="button">
-    START QUIZ
+    🏆 START QUIZ
   </button>
+
+  <div id="quizArea"></div>
+  <div id="quizResult"></div>
 </div>
+
 </section>
     
 <!-- DRAGOON AI GENERATOR -->
