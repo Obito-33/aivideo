@@ -129,9 +129,15 @@ async function checkAdminSession() {
     .maybeSingle();
 
   isAdmin = !error && !!data;
-  $("adminPanel").classList.toggle("hidden", !isAdmin);
-  if (!isAdmin) await supabaseClient.auth.signOut();
-  await loadVideos();
+ $("adminPanel").classList.toggle("hidden", !isAdmin);
+
+if (adminPollArea) {
+  adminPollArea.classList.toggle("hidden", !isAdmin);
+}
+
+if (!isAdmin) await supabaseClient.auth.signOut();
+
+await loadVideos();
 }
 
 $("enterBtn").addEventListener("click", async () => {
