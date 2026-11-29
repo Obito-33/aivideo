@@ -13,7 +13,7 @@ button,input{font:inherit}.welcome{position:fixed;inset:0;z-index:20;display:gri
 /* TP VTC LOGO - TOP LEFT */
 
 .tp-logo-container {
-  position: fixed;
+ position: absolute;
   top: 85px;
   left: 20px;
   width: 75px;
