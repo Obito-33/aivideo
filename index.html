@@ -120,6 +120,58 @@
     <button id="createPollBtn" type="button">CREATE POLL</button>
   </div>
 </div>
+  
+<!-- TP VTC MEMBER FEEDBACK SYSTEM -->
+
+<div class="general-card" id="feedbackSection">
+
+  <h2>⭐ MEMBER FEEDBACK</h2>
+
+  <p>Share your experience and help us improve TAMIL PASANGA VTC!</p>
+
+  <label for="feedbackName">Your Name</label>
+  <input
+    type="text"
+    id="feedbackName"
+    maxlength="60"
+    placeholder="Enter your name"
+  >
+
+  <label for="feedbackRating">Website Rating</label>
+  <select id="feedbackRating">
+    <option value="5">⭐⭐⭐⭐⭐ Excellent</option>
+    <option value="4">⭐⭐⭐⭐ Very Good</option>
+    <option value="3">⭐⭐⭐ Good</option>
+    <option value="2">⭐⭐ Fair</option>
+    <option value="1">⭐ Needs Improvement</option>
+  </select>
+
+  <label for="feedbackMessage">Your Feedback</label>
+  <textarea
+    id="feedbackMessage"
+    maxlength="1000"
+    placeholder="Share your experience..."
+  ></textarea>
+
+  <label for="feedbackSuggestion">Suggestions (Optional)</label>
+  <textarea
+    id="feedbackSuggestion"
+    placeholder="Your suggestions..."
+  ></textarea>
+
+  <button type="button" id="submitFeedbackBtn">
+    SUBMIT FEEDBACK
+  </button>
+
+  <p id="feedbackStatus"></p>
+
+  <div id="adminFeedbackArea" class="hidden">
+    <h3>ADMIN – MEMBER FEEDBACK</h3>
+    <div id="feedbackList"></div>
+  </div>
+
+</div>
+
 
 
 </section>
