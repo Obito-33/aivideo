@@ -88,3 +88,38 @@ button,input{font:inherit}.welcome{position:fixed;inset:0;z-index:20;display:gri
   font-weight: bold;
   letter-spacing: 3px;
 }
+/* GENERAL PAGE DESIGN */
+
+.general-page {
+  padding: 35px 0;
+}
+
+.general-card {
+  background: #121725;
+  border: 1px solid #283044;
+  border-radius: 12px;
+  padding: 25px;
+  margin: 20px 0;
+}
+
+.general-card h2 {
+  color: #f4bd55;
+  font-family: Orbitron, sans-serif;
+}
+
+.general-card p,
+.general-card h3 {
+  color: #f6f7fb;
+}
+
+.truck-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 15px;
+}
+
+@media(max-width:600px) {
+  .general-card {
+    padding: 16px;
+  }
+}
