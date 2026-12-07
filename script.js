@@ -143,20 +143,74 @@ await loadVideos();
 $("enterBtn").addEventListener("click", async () => {
   $("welcomeScreen").classList.add("hidden-screen");
   const music = $("themeMusic");
-  music.play().then(() => $("musicBtn").textContent = "♫ Pause Music").catch(() => {});
+  music.play().then(updateMusicButton).catch(() => {});
   await checkAdminSession();
 });
 
-$("musicBtn").addEventListener("click", async () => {
-  const music = $("themeMusic");
-  if (music.paused) {
-    try { await music.play(); $("musicBtn").textContent = "♫ Pause Music"; }
-    catch { alert("Music file missing. Add assets/theme.mp3 to your GitHub repository."); }
-  } else {
-    music.pause();
-    $("musicBtn").textContent = "♫ Play Music";
+/* BACKGROUND MUSIC CONTROLS — no separate TP sound effect */
+const music = $("themeMusic");
+const musicVolume = $("musicVolume");
+const musicVolumeValue = $("musicVolumeValue");
+const musicMuteBtn = $("musicMuteBtn");
+const savedMusicVolume = Number(localStorage.getItem("tp_vtc_music_volume"));
+const initialMusicVolume = Number.isFinite(savedMusicVolume) && localStorage.getItem("tp_vtc_music_volume") !== null
+  ? Math.min(100, Math.max(0, savedMusicVolume))
+  : 50;
+
+music.volume = initialMusicVolume / 100;
+musicVolume.value = String(initialMusicVolume);
+musicVolumeValue.value = initialMusicVolume + "%";
+musicVolumeValue.textContent = initialMusicVolume + "%";
+
+const savedMusicMuted = localStorage.getItem("tp_vtc_music_muted") === "true";
+music.muted = savedMusicMuted;
+musicMuteBtn.textContent = savedMusicMuted ? "UNMUTE" : "MUTE";
+musicMuteBtn.setAttribute("aria-pressed", String(savedMusicMuted));
+
+function updateMusicButton() {
+  const playing = !music.paused;
+  $("musicBtn").textContent = playing ? "♫ Pause Music" : "♫ Play Music";
+  $("musicBtn").setAttribute("aria-pressed", String(playing));
+}
+
+musicVolume.addEventListener("input", () => {
+  const volume = Math.min(100, Math.max(0, Number(musicVolume.value)));
+  music.volume = volume / 100;
+  musicVolumeValue.value = volume + "%";
+  musicVolumeValue.textContent = volume + "%";
+  localStorage.setItem("tp_vtc_music_volume", String(volume));
+
+  if (volume > 0 && music.muted) {
+    music.muted = false;
+    localStorage.setItem("tp_vtc_music_muted", "false");
+    musicMuteBtn.textContent = "MUTE";
+    musicMuteBtn.setAttribute("aria-pressed", "false");
   }
 });
+
+musicMuteBtn.addEventListener("click", () => {
+  music.muted = !music.muted;
+  localStorage.setItem("tp_vtc_music_muted", String(music.muted));
+  musicMuteBtn.textContent = music.muted ? "UNMUTE" : "MUTE";
+  musicMuteBtn.setAttribute("aria-pressed", String(music.muted));
+});
+
+$("musicBtn").addEventListener("click", async () => {
+  if (music.paused) {
+    try {
+      await music.play();
+      updateMusicButton();
+    } catch {
+      alert("Music file could not be played. Check that theme.mp3.aac exists in the repository root.");
+    }
+  } else {
+    music.pause();
+    updateMusicButton();
+  }
+});
+
+music.addEventListener("play", updateMusicButton);
+music.addEventListener("pause", updateMusicButton);
 
 $("loginOpenBtn").addEventListener("click", () => $("loginModal").classList.remove("hidden"));
 $("loginCloseBtn").addEventListener("click", () => $("loginModal").classList.add("hidden"));
