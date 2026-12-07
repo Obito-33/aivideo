@@ -487,3 +487,66 @@ body {
   }
 }
 
+
+
+/* BACKGROUND MUSIC VOLUME CONTROLS */
+.music-controls {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.music-volume-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  min-width: 145px;
+  border: 1px solid #39445c;
+  border-radius: 4px;
+  background: #111827;
+  color: #f6f7fb;
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+}
+.music-volume-control span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  white-space: nowrap;
+}
+.music-volume-control output {
+  color: var(--gold);
+  font-size: .78rem;
+}
+.music-volume-control input {
+  width: 82px;
+  accent-color: var(--gold);
+  cursor: pointer;
+}
+.music-mute-btn {
+  min-width: 65px;
+}
+@media (max-width: 760px) {
+  .topbar {
+    height: auto;
+    min-height: 64px;
+    align-items: flex-start;
+    gap: 10px;
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+  .top-actions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .music-controls {
+    flex-wrap: wrap;
+  }
+  .music-volume-control {
+    min-width: 132px;
+  }
+  .music-volume-control input {
+    width: 68px;
+  }
+}
