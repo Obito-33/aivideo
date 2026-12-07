@@ -32,7 +32,14 @@
   <button id="videosNavBtn" class="small-btn" type="button">VIDEOS</button>
   <button id="generalNavBtn" class="small-btn" type="button">GENERAL</button>
   <button id="dragoonNavBtn" class="small-btn" type="button">🔥 DRAGOON AI</button>
-  <button id="musicBtn" class="small-btn" type="button">♫ Play Music</button>
+  <div class="music-controls" aria-label="Background music controls">
+    <button id="musicBtn" class="small-btn" type="button" aria-pressed="false">♫ Play Music</button>
+    <label class="music-volume-control" for="musicVolume">
+      <span>VOLUME <output id="musicVolumeValue" for="musicVolume">50%</output></span>
+      <input id="musicVolume" type="range" min="0" max="100" step="1" value="50" aria-label="Background music volume">
+    </label>
+    <button id="musicMuteBtn" class="small-btn music-mute-btn" type="button" aria-pressed="false">MUTE</button>
+  </div>
   <button id="loginOpenBtn" class="small-btn" type="button">Admin Login</button>
 </div>
   </header>
